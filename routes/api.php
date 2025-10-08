@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Route;
 // Incluir rutas del módulo Auth
 Route::prefix('v1')->group(function () {
     include __DIR__ . '/../app/Modules/Auth/Routes/api.php';
+    include_once __DIR__ . '/../app/Modules/Propiedades/Routes/api.php';
+    include_once __DIR__ . '/../app/Modules/Finanzas/Routes/api.php';
 });
 
 // Ruta de prueba

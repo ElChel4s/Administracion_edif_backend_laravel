@@ -4,6 +4,7 @@ namespace App\Modules\Auth\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Modules\Propiedades\Models\Departamento;
 
 class Residente extends Model
 {
@@ -45,7 +46,8 @@ class Residente extends Model
      */
     public function departamento()
     {
-        return $this->belongsTo(\App\Modules\Propiedades\Models\Departamento::class, 'id_departamento', 'id_departamento');
+        // Refer to a central Departamento model; update namespace if the Propiedades module defines it elsewhere
+        return $this->belongsTo(Departamento::class, 'id_departamento', 'id_departamento');
     }
 
     /**

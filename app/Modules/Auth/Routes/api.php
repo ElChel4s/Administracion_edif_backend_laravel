@@ -15,10 +15,11 @@ use App\Modules\Auth\Controllers\AuthController;
 Route::prefix('auth')->group(function () {
     // Rutas públicas (sin autenticación)
     Route::post('login', [AuthController::class, 'login']);
-    Route::post('register', [AuthController::class, 'register']);
     
     // Rutas protegidas (requieren JWT)
-    Route::middleware('auth:api')->group(function () {
+    Route::middleware(\App\Http\Middleware\JwtMiddleware::class)->group(function () {
+        // Solo administradores autenticados pueden registrar nuevos usuarios
+        Route::post('register', [AuthController::class, 'register']);
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::post('refresh', [AuthController::class, 'refresh']);

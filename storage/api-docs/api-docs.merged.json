@@ -1,0 +1,624 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API de Administraci\u00f3n de Edificios",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000"
+        }
+    ],
+    "paths": {
+        "/api/v1/auth/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Iniciar sesi\u00f3n",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login exitoso"
+                    },
+                    "401": {
+                        "description": "Credenciales inv\u00e1lidas"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Registrar nuevo usuario (Admin only)",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nombre",
+                                    "email",
+                                    "password",
+                                    "password_confirmation",
+                                    "tipo_usuario"
+                                ],
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string"
+                                    },
+                                    "apellido": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string"
+                                    },
+                                    "telefono": {
+                                        "type": "string"
+                                    },
+                                    "tipo_usuario": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Usuario creado"
+                    },
+                    "422": {
+                        "description": "Error de validaci\u00f3n"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/auth/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Cerrar sesi\u00f3n",
+                "responses": {
+                    "200": {
+                        "description": "Logout exitoso"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/auth/me": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Me",
+                "responses": {
+                    "200": {
+                        "description": "Usuario actual"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/auth/refresh": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Refresh",
+                "responses": {
+                    "200": {
+                        "description": "Token renovado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/finanzas/metodos": {
+            "get": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Listar m\u00e9todos de pago"
+            },
+            "post": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Crear m\u00e9todo de pago",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nombre"
+                                ],
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/finanzas/metodos/{id}": {
+            "put": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Actualizar m\u00e9todo de pago",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Eliminar m\u00e9todo de pago",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ]
+            }
+        },
+        "/api/v1/finanzas/transacciones": {
+            "get": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Listar transacciones (filtros: factura_id, metodo_id)"
+            },
+            "post": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Crear transacci\u00f3n",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "monto",
+                                    "id_metodo_pago"
+                                ],
+                                "properties": {
+                                    "id_usuario": {
+                                        "type": "integer"
+                                    },
+                                    "monto": {
+                                        "type": "number",
+                                        "format": "float"
+                                    },
+                                    "concepto": {
+                                        "type": "string"
+                                    },
+                                    "id_metodo_pago": {
+                                        "type": "integer"
+                                    },
+                                    "tipo": {
+                                        "type": "string"
+                                    },
+                                    "fecha_transaccion": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "referencia_externa": {
+                                        "type": "string"
+                                    },
+                                    "id_factura": {
+                                        "type": "integer"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/finanzas/transacciones/{id}": {
+            "get": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Obtener transacci\u00f3n",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ]
+            }
+        },
+        "/api/v1/finanzas/facturas": {
+            "get": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Listar facturas (filtro: estado)"
+            },
+            "post": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Crear factura",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_usuario",
+                                    "items"
+                                ],
+                                "properties": {
+                                    "id_usuario": {
+                                        "type": "integer"
+                                    },
+                                    "fecha_vencimiento": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "numero_factura": {
+                                        "type": "string"
+                                    },
+                                    "items": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "descripcion_servicio",
+                                                "precio_unitario"
+                                            ],
+                                            "properties": {
+                                                "descripcion_servicio": {
+                                                    "type": "string"
+                                                },
+                                                "cantidad": {
+                                                    "type": "integer"
+                                                },
+                                                "precio_unitario": {
+                                                    "type": "number",
+                                                    "format": "float"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/finanzas/facturas/{id}": {
+            "get": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Obtener factura",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ]
+            }
+        },
+        "/api/v1/finanzas/facturas/{id}/pay": {
+            "post": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Pagar factura (puede ser parcial)",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_metodo",
+                                    "monto"
+                                ],
+                                "properties": {
+                                    "id_metodo": {
+                                        "type": "integer"
+                                    },
+                                    "monto": {
+                                        "type": "number",
+                                        "format": "float"
+                                    },
+                                    "referencia": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/propiedades/departamentos": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Listar departamentos"
+            },
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Crear departamento",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/propiedades/departamentos/{id}": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Obtener departamento",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Actualizar departamento",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Eliminar departamento",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/propiedades/contratos": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Listar contratos"
+            },
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Crear contrato",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/propiedades/areas": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Listar \u00e1reas comunes"
+            }
+        },
+        "/api/v1/propiedades/reservas": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Listar reservas"
+            },
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Crear reserva",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_area",
+                                    "desde",
+                                    "hasta"
+                                ],
+                                "properties": {
+                                    "id_area": {
+                                        "type": "integer"
+                                    },
+                                    "desde": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "hasta": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Auth endpoints"
+        },
+        {
+            "name": "Finanzas",
+            "description": "M\u00e9todos de pago, transacciones y facturas"
+        },
+        {
+            "name": "Propiedades",
+            "description": "Gestion de departamentos, contratos y reservas"
+        }
+    ]
+}

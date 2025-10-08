@@ -22,6 +22,7 @@ class Usuario extends Authenticatable implements JWTSubject
     protected $fillable = [
         'nombre',
         'apellido',
+        'ci',
         'email',
         'password_hash',
         'telefono',
@@ -126,6 +127,7 @@ class Usuario extends Authenticatable implements JWTSubject
             'tipo_usuario' => $this->tipo_usuario,
             'nombre' => $this->nombre,
             'apellido' => $this->apellido,
+            'ci' => $this->ci,
         ];
     }
 

@@ -2,16 +2,11 @@
     "openapi": "3.0.0",
     "info": {
         "title": "API de Administración de Edificios",
-        "description": "API RESTful para la administración de edificios residenciales",
-        "contact": {
-            "email": "admin@edificios.com"
-        },
         "version": "1.0.0"
     },
     "servers": [
         {
-            "url": "http://127.0.0.1:8000",
-            "description": "Servidor de desarrollo"
+            "url": "http://127.0.0.1:8000"
         }
     ],
     "paths": {
@@ -21,8 +16,6 @@
                     "Auth"
                 ],
                 "summary": "Iniciar sesión",
-                "description": "Autenticar usuario y obtener token JWT",
-                "operationId": "cc3ce74cbc12f7b66628d2e40e11b4fb",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -35,97 +28,22 @@
                                 "properties": {
                                     "email": {
                                         "type": "string",
-                                        "format": "email",
-                                        "example": "admin@edificio.com"
+                                        "format": "email"
                                     },
                                     "password": {
-                                        "type": "string",
-                                        "format": "password",
-                                        "example": "password123"
+                                        "type": "string"
                                     }
-                                },
-                                "type": "object"
+                                }
                             }
                         }
                     }
                 },
                 "responses": {
                     "200": {
-                        "description": "Login exitoso",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Login exitoso"
-                                        },
-                                        "token": {
-                                            "type": "string",
-                                            "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
-                                        },
-                                        "token_type": {
-                                            "type": "string",
-                                            "example": "bearer"
-                                        },
-                                        "expires_in": {
-                                            "type": "integer",
-                                            "example": 3600
-                                        },
-                                        "user": {
-                                            "properties": {
-                                                "id_usuario": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "nombre": {
-                                                    "type": "string",
-                                                    "example": "Juan"
-                                                },
-                                                "apellido": {
-                                                    "type": "string",
-                                                    "example": "Pérez"
-                                                },
-                                                "email": {
-                                                    "type": "string",
-                                                    "example": "admin@edificio.com"
-                                                },
-                                                "tipo_usuario": {
-                                                    "type": "string",
-                                                    "example": "Administrador"
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "description": "Login exitoso"
                     },
                     "401": {
-                        "description": "Credenciales inválidas",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": false
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Credenciales inválidas"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "description": "Credenciales inválidas"
                     }
                 }
             }
@@ -135,9 +53,7 @@
                 "tags": [
                     "Auth"
                 ],
-                "summary": "Registrar nuevo usuario",
-                "description": "Crear una nueva cuenta de usuario",
-                "operationId": "83da1ddac36195a96fee502f4c6ffef0",
+                "summary": "Registrar nuevo usuario (solo Administradores)",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -151,112 +67,48 @@
                                 ],
                                 "properties": {
                                     "nombre": {
-                                        "type": "string",
-                                        "example": "Juan"
+                                        "type": "string"
                                     },
                                     "apellido": {
-                                        "type": "string",
-                                        "example": "Pérez"
+                                        "type": "string"
                                     },
                                     "email": {
                                         "type": "string",
-                                        "format": "email",
-                                        "example": "juan@edificio.com"
+                                        "format": "email"
                                     },
                                     "password": {
-                                        "type": "string",
-                                        "format": "password",
-                                        "example": "password123"
+                                        "type": "string"
                                     },
                                     "telefono": {
-                                        "type": "string",
-                                        "example": "1234567890"
+                                        "type": "string"
                                     },
                                     "tipo_usuario": {
-                                        "type": "string",
-                                        "enum": [
-                                            "Administrador",
-                                            "Residente",
-                                            "Visitante"
-                                        ],
-                                        "example": "Residente"
+                                        "type": "string"
                                     }
-                                },
-                                "type": "object"
+                                }
                             }
                         }
                     }
                 },
                 "responses": {
                     "201": {
-                        "description": "Usuario creado exitosamente",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Usuario creado exitosamente"
-                                        },
-                                        "user": {
-                                            "properties": {
-                                                "id_usuario": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "nombre": {
-                                                    "type": "string",
-                                                    "example": "Juan"
-                                                },
-                                                "apellido": {
-                                                    "type": "string",
-                                                    "example": "Pérez"
-                                                },
-                                                "email": {
-                                                    "type": "string",
-                                                    "example": "juan@edificio.com"
-                                                },
-                                                "tipo_usuario": {
-                                                    "type": "string",
-                                                    "example": "Residente"
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "description": "Usuario creado"
                     },
                     "422": {
-                        "description": "Error de validación",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": false
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Error de validación"
-                                        },
-                                        "errors": {
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "description": "Error de validación"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permisos"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/api/v1/auth/logout": {
@@ -265,48 +117,9 @@
                     "Auth"
                 ],
                 "summary": "Cerrar sesión",
-                "description": "Invalidar el token JWT actual",
-                "operationId": "e0f2a296d283aab4fb03a970f261b43e",
                 "responses": {
                     "200": {
-                        "description": "Logout exitoso",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Logout exitoso"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Token inválido",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": false
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Token inválido"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "description": "Logout exitoso"
                     }
                 },
                 "security": [
@@ -321,78 +134,13 @@
                 "tags": [
                     "Auth"
                 ],
-                "summary": "Obtener información del usuario autenticado",
-                "description": "Obtener los datos del usuario actual",
-                "operationId": "d04a739faffa2ab89692825e55ef91cd",
+                "summary": "Obtener usuario actual",
                 "responses": {
                     "200": {
-                        "description": "Información del usuario",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "user": {
-                                            "properties": {
-                                                "id_usuario": {
-                                                    "type": "integer",
-                                                    "example": 1
-                                                },
-                                                "nombre": {
-                                                    "type": "string",
-                                                    "example": "Juan"
-                                                },
-                                                "apellido": {
-                                                    "type": "string",
-                                                    "example": "Pérez"
-                                                },
-                                                "email": {
-                                                    "type": "string",
-                                                    "example": "juan@edificio.com"
-                                                },
-                                                "tipo_usuario": {
-                                                    "type": "string",
-                                                    "example": "Residente"
-                                                },
-                                                "telefono": {
-                                                    "type": "string",
-                                                    "example": "1234567890"
-                                                },
-                                                "activo": {
-                                                    "type": "boolean",
-                                                    "example": true
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "description": "Información del usuario"
                     },
                     "401": {
-                        "description": "No autenticado",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": false
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "No autenticado"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "description": "No autenticado"
                     }
                 },
                 "security": [
@@ -407,37 +155,10 @@
                 "tags": [
                     "Auth"
                 ],
-                "summary": "Renovar token JWT",
-                "description": "Obtener un nuevo token JWT",
-                "operationId": "fb367a3ea74a783b3eb80ed92ec8b693",
+                "summary": "Renovar token",
                 "responses": {
                     "200": {
-                        "description": "Token renovado exitosamente",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "token": {
-                                            "type": "string",
-                                            "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
-                                        },
-                                        "token_type": {
-                                            "type": "string",
-                                            "example": "bearer"
-                                        },
-                                        "expires_in": {
-                                            "type": "integer",
-                                            "example": 3600
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "description": "Token renovado"
                     }
                 },
                 "security": [
@@ -446,22 +167,468 @@
                     }
                 ]
             }
+        },
+        "/api/v1/finanzas/metodos": {
+            "get": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Listar métodos de pago"
+            },
+            "post": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Crear método de pago",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nombre"
+                                ],
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string"
+                                    },
+                                    "descripcion": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+
+        "/api/v1/finanzas/metodos/{id}": {
+            "put": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Actualizar método de pago",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Eliminar método de pago",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ]
+            }
+        },
+
+        "/api/v1/finanzas/transacciones": {
+            "get": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Listar transacciones (filtros: factura_id, metodo_id)"
+            },
+            "post": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Crear transacción",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "monto",
+                                    "id_metodo_pago"
+                                ],
+                                "properties": {
+                                    "id_usuario": {
+                                        "type": "integer"
+                                    },
+                                    "monto": {
+                                        "type": "number",
+                                        "format": "float"
+                                    },
+                                    "concepto": {
+                                        "type": "string"
+                                    },
+                                    "id_metodo_pago": {
+                                        "type": "integer"
+                                    },
+                                    "tipo": {
+                                        "type": "string"
+                                    },
+                                    "fecha_transaccion": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "referencia_externa": {
+                                        "type": "string"
+                                    },
+                                    "id_factura": {
+                                        "type": "integer"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+
+        "/api/v1/finanzas/transacciones/{id}": {
+            "get": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Obtener transacción",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ]
+            }
+        },
+
+        "/api/v1/finanzas/facturas": {
+            "get": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Listar facturas (filtro: estado)"
+            },
+            "post": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Crear factura",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_usuario",
+                                    "items"
+                                ],
+                                "properties": {
+                                    "id_usuario": {
+                                        "type": "integer"
+                                    },
+                                    "fecha_vencimiento": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "numero_factura": {
+                                        "type": "string"
+                                    },
+                                    "items": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "descripcion_servicio",
+                                                "precio_unitario"
+                                            ],
+                                            "properties": {
+                                                "descripcion_servicio": {
+                                                    "type": "string"
+                                                },
+                                                "cantidad": {
+                                                    "type": "integer"
+                                                },
+                                                "precio_unitario": {
+                                                    "type": "number",
+                                                    "format": "float"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+
+        "/api/v1/finanzas/facturas/{id}": {
+            "get": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Obtener factura",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ]
+            }
+        },
+
+        "/api/v1/finanzas/facturas/{id}/pay": {
+            "post": {
+                "tags": [
+                    "Finanzas"
+                ],
+                "summary": "Pagar factura (puede ser parcial)",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_metodo",
+                                    "monto"
+                                ],
+                                "properties": {
+                                    "id_metodo": {
+                                        "type": "integer"
+                                    },
+                                    "monto": {
+                                        "type": "number",
+                                        "format": "float"
+                                    },
+                                    "referencia": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+
+        "/api/v1/propiedades/departamentos": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Listar departamentos"
+            },
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Crear departamento",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+
+        "/api/v1/propiedades/departamentos/{id}": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Obtener departamento",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Actualizar departamento",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Eliminar departamento",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+
+        "/api/v1/propiedades/contratos": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Listar contratos"
+            },
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Crear contrato",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+
+        "/api/v1/propiedades/areas": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Listar áreas comunes"
+            }
+        },
+
+        "/api/v1/propiedades/reservas": {
+            "get": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Listar reservas"
+            },
+            "post": {
+                "tags": [
+                    "Propiedades"
+                ],
+                "summary": "Crear reserva",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_area",
+                                    "desde",
+                                    "hasta"
+                                ],
+                                "properties": {
+                                    "id_area": {
+                                        "type": "integer"
+                                    },
+                                    "desde": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "hasta": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
         "securitySchemes": {
             "bearerAuth": {
                 "type": "http",
-                "description": "Ingrese el token JWT en el formato: Bearer {token}",
-                "bearerFormat": "JWT",
-                "scheme": "bearer"
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
             }
         }
     },
     "tags": [
         {
             "name": "Auth",
-            "description": "Endpoints de autenticación y autorización"
+            "description": "Auth endpoints"
+        },
+        {
+            "name": "Finanzas",
+            "description": "Métodos de pago, transacciones y facturas"
+        },
+        {
+            "name": "Propiedades",
+            "description": "Gestion de departamentos, contratos y reservas"
         }
     ]
 }

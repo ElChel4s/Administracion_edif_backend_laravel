@@ -9,6 +9,8 @@ use App\Modules\Auth\Requests\RegisterRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
 class AuthController extends Controller
@@ -58,11 +60,14 @@ class AuthController extends Controller
     public function login(LoginRequest $request): JsonResponse
     {
         $credentials = $request->only('email', 'password');
+        // Log attempt (no password)
+        Log::info('auth.login.attempt', ['email' => $credentials['email'], 'ip' => request()->ip()]);
         
         // Buscar usuario por email
         $usuario = Usuario::where('email', $credentials['email'])->first();
         
         if (!$usuario || !Hash::check($credentials['password'], $usuario->password_hash)) {
+            Log::warning('auth.login.failed', ['email' => $credentials['email'], 'ip' => request()->ip()]);
             return response()->json([
                 'success' => false,
                 'message' => 'Credenciales inválidas'
@@ -78,6 +83,8 @@ class AuthController extends Controller
 
         // Generar token JWT
         $token = JWTAuth::fromUser($usuario);
+
+    Log::info('auth.login.success', ['id_usuario' => $usuario->id_usuario, 'email' => $usuario->email]);
 
         return response()->json([
             'success' => true,
@@ -142,29 +149,104 @@ class AuthController extends Controller
      */
     public function register(RegisterRequest $request): JsonResponse
     {
-        $usuario = Usuario::create([
-            'nombre' => $request->nombre,
-            'apellido' => $request->apellido,
-            'email' => $request->email,
-            'password_hash' => Hash::make($request->password),
-            'telefono' => $request->telefono,
-            'tipo_usuario' => $request->tipo_usuario,
-            'fecha_registro' => now(),
-            'activo' => true
-        ]);
+        // Solo administradores pueden crear nuevos usuarios
+        /** @var \App\Modules\Auth\Models\Usuario|null $actor */
+        $actor = auth('api')->user();
+        if (!$actor || !$actor->esAdministrador()) {
+            Log::warning('register: acceso denegado', ['actor_id' => $actor?->id_usuario ?? null, 'ip' => request()->ip()]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Acceso denegado: se requiere rol Administrador'
+            ], 403);
+        }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Usuario creado exitosamente',
-            'user' => [
+        // Sanitizar payload para logs (no incluir password)
+        $payload = $request->except(['password']);
+        Log::info('register: petición recibida por admin', ['actor_id' => $actor->id_usuario, 'payload' => $payload]);
+
+        try {
+            DB::beginTransaction();
+
+            $usuario = Usuario::create([
+                'nombre' => $request->nombre,
+                'apellido' => $request->apellido,
+                'ci' => $request->input('ci'),
+                'email' => $request->email,
+                'password_hash' => Hash::make($request->password),
+                'telefono' => $request->telefono,
+                'tipo_usuario' => $request->tipo_usuario,
+                'fecha_registro' => now(),
+                'activo' => true
+            ]);
+
+            Log::info('register: usuario creado', ['id_usuario' => $usuario->id_usuario, 'tipo_usuario' => $usuario->tipo_usuario]);
+
+            $roleData = [];
+
+            if ($usuario->tipo_usuario === Usuario::TIPO_RESIDENTE) {
+                $residente = \App\Modules\Auth\Models\Residente::create([
+                    'id_usuario' => $usuario->id_usuario,
+                    'id_departamento' => $request->input('id_departamento'),
+                    'fecha_mudanza' => $request->input('fecha_mudanza')
+                ]);
+                Log::info('register: residente creado', ['id_residente' => $residente->id_residente]);
+                $roleData['residente'] = $residente->toArray();
+            }
+
+            if ($usuario->tipo_usuario === Usuario::TIPO_ADMINISTRADOR) {
+                $admin = \App\Modules\Auth\Models\Administrador::create([
+                    'id_usuario' => $usuario->id_usuario,
+                    'fecha_inicio_rol' => now()
+                ]);
+                Log::info('register: administrador creado', ['id_administrador' => $admin->id_administrador]);
+                $roleData['administrador'] = $admin->toArray();
+            }
+
+            if ($usuario->tipo_usuario === Usuario::TIPO_VISITANTE) {
+                // Crear registro de visitante (no almacenamos id_residente_visita por diseño)
+                $visitante = \App\Modules\Auth\Models\Visitante::create([
+                    'id_usuario' => $usuario->id_usuario,
+                    'id_departamento' => $request->input('id_departamento'),
+                    'motivo_visita' => $request->input('motivo_visita'),
+                    'fecha_entrada' => $request->input('fecha_entrada', now())
+                ]);
+                Log::info('register: visitante creado', ['id_visitante' => $visitante->id_visitante]);
+                $roleData['visitante'] = $visitante->toArray();
+            }
+
+            DB::commit();
+
+            $responseUser = [
                 'id_usuario' => $usuario->id_usuario,
                 'nombre' => $usuario->nombre,
                 'apellido' => $usuario->apellido,
                 'email' => $usuario->email,
                 'tipo_usuario' => $usuario->tipo_usuario,
-                'activo' => $usuario->activo
-            ]
-        ], 201);
+                'activo' => $usuario->activo,
+                'fecha_registro' => $usuario->fecha_registro,
+            ];
+
+            $resp = [
+                'success' => true,
+                'user' => $responseUser,
+            ];
+            if (!empty($roleData)) {
+                $resp['roles'] = $roleData;
+            }
+
+            return response()->json($resp, 201);
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('register: excepción', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString(), 'payload' => $payload]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al crear usuario',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+
+        // respuesta ya enviada dentro del try/catch
     }
 
     /**

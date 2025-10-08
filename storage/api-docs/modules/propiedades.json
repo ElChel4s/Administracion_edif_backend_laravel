@@ -1,0 +1,53 @@
+{
+  "paths": {
+    "/api/v1/propiedades/departamentos": {
+      "get": { "tags": ["Propiedades"], "summary": "Listar departamentos" },
+      "post": { "tags": ["Propiedades"], "summary": "Crear departamento", "security": [{"bearerAuth": []}] }
+    },
+
+    "/api/v1/propiedades/departamentos/{id}": {
+      "get": {
+        "tags": ["Propiedades"],
+        "summary": "Obtener departamento",
+        "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"integer"}}]
+      },
+      "put": { "tags": ["Propiedades"], "summary": "Actualizar departamento", "security": [{"bearerAuth": []}] },
+      "delete": { "tags": ["Propiedades"], "summary": "Eliminar departamento", "security": [{"bearerAuth": []}] }
+    },
+
+    "/api/v1/propiedades/contratos": {
+      "get": { "tags": ["Propiedades"], "summary": "Listar contratos" },
+      "post": { "tags": ["Propiedades"], "summary": "Crear contrato", "security": [{"bearerAuth": []}] }
+    },
+
+    "/api/v1/propiedades/areas": {
+      "get": { "tags": ["Propiedades"], "summary": "Listar áreas comunes" }
+    },
+
+    "/api/v1/propiedades/reservas": {
+      "get": { "tags": ["Propiedades"], "summary": "Listar reservas" },
+      "post": {
+        "tags": ["Propiedades"],
+        "summary": "Crear reserva",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": ["id_area","desde","hasta"],
+                "properties": {
+                  "id_area": { "type": "integer" },
+                  "desde": { "type": "string", "format": "date-time" },
+                  "hasta": { "type": "string", "format": "date-time" },
+                  "observaciones": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [{ "name": "Propiedades", "description": "Gestion de departamentos, contratos y reservas" }]
+}
