@@ -29,6 +29,11 @@ class Usuario extends Authenticatable implements JWTSubject
         'tipo_usuario',
         'fecha_registro',
         'activo',
+        'codigo_verificacion',
+        'codigo_expira_en',
+        'codigo_recuperacion',
+        'codigo_recuperacion_expira_en',
+        'intentos_fallidos',
     ];
 
     /**
@@ -39,6 +44,10 @@ class Usuario extends Authenticatable implements JWTSubject
     protected $hidden = [
         'password_hash',
         'remember_token',
+        'codigo_verificacion',
+        'codigo_expira_en',
+        'codigo_recuperacion',
+        'codigo_recuperacion_expira_en',
     ];
 
     /**
@@ -49,6 +58,7 @@ class Usuario extends Authenticatable implements JWTSubject
     protected $casts = [
         'fecha_registro' => 'datetime',
         'activo' => 'boolean',
+        'codigo_expira_en' => 'datetime',
     ];
 
     /**

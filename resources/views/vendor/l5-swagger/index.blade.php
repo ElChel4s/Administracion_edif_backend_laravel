@@ -126,22 +126,51 @@
         const urls = [];
 
         @foreach($urlsToDocs as $title => $url)
+            console.log('L5-Swagger URL from blade:', "{{ $title }}", "{{ $url }}");
             urls.push({name: "{{ $title }}", url: "{{ $url }}"});
         @endforeach
+
+        // Force correct URL for JSON spec (override potentially incorrect $urlsToDocs)
+        urls.push({name: "API Docs (Fixed)", url: "{{ config('app.url', 'http://127.0.0.1:8000') }}/docs"});
+        console.log('Swagger URLs configured:', urls);
 
         // Build a system
         const ui = SwaggerUIBundle({
             dom_id: '#swagger-ui',
             urls: urls,
-            "urls.primaryName": "{{ $documentationTitle }}",
+            "urls.primaryName": "API Docs (Fixed)",
             operationsSorter: {!! isset($operationsSorter) ? '"' . $operationsSorter . '"' : 'null' !!},
             configUrl: {!! isset($configUrl) ? '"' . $configUrl . '"' : 'null' !!},
             validatorUrl: {!! isset($validatorUrl) ? '"' . $validatorUrl . '"' : 'null' !!},
             oauth2RedirectUrl: "{{ route('l5-swagger.'.$documentation.'.oauth2_callback', [], $useAbsolutePath) }}",
 
             requestInterceptor: function(request) {
+                // Add CSRF token for convenience and log request details for debugging
                 request.headers['X-CSRF-TOKEN'] = '{{ csrf_token() }}';
+                try {
+                    console.info('Swagger requestInterceptor ->', { method: request.method, url: request.url, headers: request.headers });
+                } catch (e) {
+                    console.warn('Swagger: cannot log request details', e);
+                }
                 return request;
+            },
+
+            // Log responses to inspect content-type and body preview (helps detect HTML responses)
+            responseInterceptor: function(response) {
+                try {
+                    const contentType = response.headers && response.headers.get ? response.headers.get('content-type') : null;
+                    // Clone response so we can read the body without consuming original stream
+                    response.clone().text().then(text => {
+                        const preview = text ? text.substring(0, 300) : '';
+                        console.info('Swagger responseInterceptor ->', { url: response.url, status: response.status, contentType: contentType, preview });
+                        if (contentType && contentType.indexOf('text/html') !== -1) {
+                            console.warn('Swagger: response appears to be HTML when JSON expected for', response.url);
+                        }
+                    }).catch(err => console.warn('Swagger: failed to read response text', err));
+                } catch (e) {
+                    console.warn('Swagger: responseInterceptor error', e);
+                }
+                return response;
             },
 
             presets: [
@@ -162,6 +191,27 @@
         })
 
         window.ui = ui
+
+        // Auto-preauthorize bearer token if present in localStorage or URL (?token=...)
+        try {
+            // Prefer token from URL param 'token'
+            const urlParams = new URLSearchParams(window.location.search);
+            let token = urlParams.get('token');
+
+            // Fallback to localStorage key used by frontend
+            if (!token && window.localStorage) {
+                token = window.localStorage.getItem('auth_token') || window.localStorage.getItem('token') || window.localStorage.getItem('bearer');
+            }
+
+            if (token) {
+                // Ensure token value doesn't include Bearer prefix
+                token = token.replace(/^Bearer\s+/i, '');
+                ui.preauthorizeApiKey && ui.preauthorizeApiKey('bearerAuth', 'Bearer ' + token);
+                console.info('Swagger: preauthorized bearerAuth from token');
+            }
+        } catch (e) {
+            console.warn('Swagger: preauthorize token failed', e);
+        }
 
         @if(in_array('oauth2', array_column(config('l5-swagger.defaults.securityDefinitions.securitySchemes'), 'type')))
         ui.initOAuth({

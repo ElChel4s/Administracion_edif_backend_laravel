@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Log;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,9 +16,12 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Incluir rutas del módulo Auth
-Route::prefix('v1')->group(function () {
+Route::prefix('v1')->middleware('api')->group(function () {
+    Log::info('Loading Auth module routes');
     include __DIR__ . '/../app/Modules/Auth/Routes/api.php';
+    Log::info('Loading Propiedades module routes');
     include_once __DIR__ . '/../app/Modules/Propiedades/Routes/api.php';
+    Log::info('Loading Finanzas module routes');
     include_once __DIR__ . '/../app/Modules/Finanzas/Routes/api.php';
 });
 
